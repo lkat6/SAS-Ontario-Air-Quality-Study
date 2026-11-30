@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_geo_pollution_map",
+  "source_file": "Ontario Air Pollution Report.sas",
+  "source_blob_sha": "f9304ee6bae5cdf0f644318d937f5929dbfb41e2",
+  "source_commit": "283849b93c847b4a9d074ca6886ecea147026443",
+  "notes": "Geographical distribution: mean pollution per station, bubble map. Station CSV replaced by 64 inline datalines rows with the same columns; libname and ODS PDF paths made relative; analysis steps unchanged."
+}

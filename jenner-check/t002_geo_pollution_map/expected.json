@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-11-30T07:49:34.142157Z",
+  "_captured_run_id": "r_2ccf3af86a5b4c3a80c3d1b3309c4fc5",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: Table AIR.GEOPOLLUTION created.",
+    "NOTE: PROC SGMAP output written to: ./ods_output/sgmap.svg",
+    "NOTE: PROC PRINT completed: 4 observations printed, 4 variables"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

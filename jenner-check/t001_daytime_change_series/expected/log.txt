@@ -1,0 +1,88 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          libname air '.';
+NOTE: Library AIR assigned path=..
+5          run;
+6
+7          /* load table environment*/
+8          data air.environment;
+9          	infile datalines dlm=','  firstobs=2;
+10         	length Station_Name $50;
+11           format Station_Name $50. ;
+12           informat Station_Name $50.;
+13         	input Station_Id Station_Name $ Latitude Longitude Pollutant $ Measure_Date yymmdd10.  Hourofday  month Day_name $ Pollution AQI P $ Pollutants $50.;
+14         	format Measure_Date yymmdd10.;
+15         	p = strip(tranwrd(Pollutant,'"', ''));
+16         	if P='Sulphur' then Pollutants='Sulphur Oxide';
+17         	else if P='Nitroge' then Pollutants='Nitrogen Oxides';
+18         	else if P='Fine Pa' then Pollutants='Fine Particle Matters';
+19         	else Pollutants = P;
+20         	Station = strip(tranwrd(Station_Name,'"', ''));
+21         	drop Station_Name;
+22         	drop Pollutant;
+23         	drop P;
+24
+25         datalines;
+91         ;
+92         run;
+NOTE: DATA AIR.ENVIRONMENT
+
+NOTE: Processing inline DATALINES (65 lines)
+
+NOTE: The data set AIR.ENVIRONMENT has 64 observations and 11 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+93
+94
+95         /* create table daytime change*/
+96         proc SQL;
+97         create table air.Daytime_change as
+98         	select  Hourofday,
+99         			Pollutants,
+100        			AVG(Pollution) as Daily_Pollution
+101        		from air.environment
+102        		group by Pollutants, Hourofday
+103        	;
+104        quit;
+NOTE: PROC SQL 
+
+NOTE: Table AIR.DAYTIME_CHANGE created.
+NOTE: PROC SQL statement used.
+105
+106        /* Print Daytime Change to a Report*/
+107        ODS PDF file = "Pollution Daytime Change Report.PDF";
+108
+109        proc sort data=AIR.DAYTIME_CHANGE out=_SeriesPlotTaskData;
+110        	by Hourofday;
+111        run;
+NOTE: PROC SORT data=AIR.DAYTIME_CHANGE
+
+NOTE: There were 16 observations read from the data set AIR.DAYTIME_CHANGE.
+NOTE: The data set WORK._SERIESPLOTTASKDATA has 16 observations and 3 variables.
+NOTE: PROC SORT statement used.
+112        /* Print Daytime Change Series Chart*/
+113        proc sgplot data=_SeriesPlotTaskData;
+114        	title height=14pt "Pollution Change over a Day";
+115        	series x=Hourofday y=Daily_Pollution / group=Pollutants
+116        		lineattrs=(thickness=4) transparency=0.5;
+117        	xaxis max=24 grid;
+118        	yaxis grid;
+119        run;
+NOTE: PROC SGPLOT data=WORK._SERIESPLOTTASKDATA
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot.svg
+120
+121        /* Print Daytime Table */
+122        proc print data=air.Daytime_change;
+123        run;
+NOTE: PROC PRINT data=AIR.DAYTIME_CHANGE
+
+NOTE: PROC PRINT completed: 16 observations printed, 3 variables
+124        ODS PDF close;
+NOTE: ODS PDF: rendering images at 150 DPI.
+NOTE: ODS PDF: wrote report to /tmp/work/r_9a6b27989a7d42e6aea305a790b566e4/Pollution Daytime Change Report.PDF.
+125        quit;
+126

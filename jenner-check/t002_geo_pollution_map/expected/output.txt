@@ -1,0 +1,10 @@
+                                         Air Pollution Distribution in Ontario     07:49 Monday, November 30, 2026     1
+
+                                                                                     Geo_
+                             Obs    Station              Latitude    Longitude    Pollution
+
+                              1     Hamilton Downtown      43.25       -79.86      14.0063
+                              2     Ottawa Downtown        45.43       -75.69      14.6750
+                              3     Sudbury                46.49       -81.00      13.8875
+                              4     Toronto Downtown       43.66       -79.39      14.5500
+

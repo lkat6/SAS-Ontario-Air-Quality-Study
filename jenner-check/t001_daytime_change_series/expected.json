@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-11-30T07:49:31.882937Z",
+  "_captured_run_id": "r_9a6b27989a7d42e6aea305a790b566e4",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: Table AIR.DAYTIME_CHANGE created.",
+    "NOTE: The data set WORK._SERIESPLOTTASKDATA has 16 observations and 3 variables.",
+    "NOTE: PROC PRINT completed: 16 observations printed, 3 variables"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

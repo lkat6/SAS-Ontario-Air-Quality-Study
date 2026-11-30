@@ -1,0 +1,90 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          libname air '.';
+NOTE: Library AIR assigned path=..
+5          run;
+6
+7          /* load table environment*/
+8          data air.environment;
+9          	infile datalines dlm=','  firstobs=2;
+10         	length Station_Name $50;
+11           format Station_Name $50. ;
+12           informat Station_Name $50.;
+13         	input Station_Id Station_Name $ Latitude Longitude Pollutant $ Measure_Date yymmdd10.  Hourofday  month Day_name $ Pollution AQI P $ Pollutants $50.;
+14         	format Measure_Date yymmdd10.;
+15         	p = strip(tranwrd(Pollutant,'"', ''));
+16         	if P='Sulphur' then Pollutants='Sulphur Oxide';
+17         	else if P='Nitroge' then Pollutants='Nitrogen Oxides';
+18         	else if P='Fine Pa' then Pollutants='Fine Particle Matters';
+19         	else Pollutants = P;
+20         	Station = strip(tranwrd(Station_Name,'"', ''));
+21         	drop Station_Name;
+22         	drop Pollutant;
+23         	drop P;
+24
+25         datalines;
+91         ;
+92         run;
+NOTE: DATA AIR.ENVIRONMENT
+
+NOTE: Processing inline DATALINES (65 lines)
+
+NOTE: The data set AIR.ENVIRONMENT has 64 observations and 11 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+93
+94
+95         /* create table Geographical Pollution Distribution*/
+96         proc SQL;
+97         create table air.GeoPollution as
+98         	select  Station,
+99         			avg(Latitude) as Latitude,
+100        			avg(Longitude) as Longitude,
+101        			AVG(Pollution) as Geo_Pollution
+102        		from air.environment
+103        		group by Station
+104        	;
+105        quit;
+NOTE: PROC SQL 
+
+NOTE: Table AIR.GEOPOLLUTION created.
+NOTE: PROC SQL statement used.
+106
+107
+108        /* Print Geographical Pollution Distribution a Report*/
+109        ODS PDF file = "Geographical Pollution Distribution.PDF";
+110
+111        /* Print Geographical Pollution Distribution map*/
+112        ods graphics / reset width=6.4in height=4.8in;
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (width=6.4in, height=4.8in, format=SVG).
+113
+114        proc sgmap plotdata=AIR.GEOPOLLUTION;
+115        	esrimap url='http://server.arcgisonline.com/arcgis/rest/services/World_Street_Map/MapServer';
+116        	title 'Air Pollution Distribution in Ontario';
+117        	bubble x=Longitude y=Latitude size=Geo_Pollution/ group=Station
+118        		transparency=0.37 name="bubblePlot";
+119        	keylegend "bubblePlot" / title='Station';
+120        run;
+NOTE: PROC SGMAP mapdata=AIR.GEOPOLLUTION(none)
+
+NOTE: The Esri base map is drawn from 0 of 8 tiles at zoom level 7.
+NOTE: 8 Esri tiles are not in the tile cache /home/nonroot/.cache/jenner/map-tiles/esri/server.arcgisonline.com_arcgis_rest_services_World_Street_Map_MapServer, and tiles are not downloaded (JENNER_MAP_TILES=offline or a build without network access); the map is drawn without them.
+NOTE: PROC SGMAP output written to: ./ods_output/sgmap.svg
+121
+122        /* Print Geographical Distribution Table*/
+123        proc print data=air.GeoPollution;
+124        run;
+NOTE: PROC PRINT data=AIR.GEOPOLLUTION
+
+NOTE: PROC PRINT completed: 4 observations printed, 4 variables
+125        ODS PDF close;
+NOTE: ODS PDF: rendering images at 150 DPI.
+NOTE: ODS PDF: wrote report to /tmp/work/r_2ccf3af86a5b4c3a80c3d1b3309c4fc5/Geographical Pollution Distribution.PDF.
+126        quit;
+127
+128
